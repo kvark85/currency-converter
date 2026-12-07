@@ -1,10 +1,10 @@
-import { ConverterCard } from "../features/currency-converter";
+import { ConverterScreens } from "../features/currency-converter";
 import { InstallButton } from "../features/install-app";
 
 export function App() {
   return (
     <>
-      <ConverterCard />
+      <ConverterScreens />
       <InstallButton />
     </>
   );

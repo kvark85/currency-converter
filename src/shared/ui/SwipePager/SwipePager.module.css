@@ -1,0 +1,114 @@
+.pager {
+  --edge: 16px;
+  /* Wider than the side padding, so no part of a neighbouring page is ever visible. */
+  --gap: calc(2 * var(--edge));
+  --page-max: 380px;
+
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  /* Exactly one page wide on any screen size: pages never sit side by side. */
+  max-width: calc(var(--page-max) + 2 * var(--edge));
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0 var(--edge);
+  scroll-padding: 0 var(--edge);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: 0 0 100%;
+  /* Otherwise the inputs' default width would stretch the page past its basis. */
+  min-width: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.hinting > .page {
+  animation: peek 1.6s ease-in-out;
+}
+
+@keyframes peek {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateX(-80px);
+  }
+
+  75% {
+    transform: translateX(-36px);
+  }
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 4px;
+  background: var(--field-border);
+  opacity: 0.6;
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.dot[aria-current]::before {
+  width: 20px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot::before {
+    transition: none;
+  }
+}

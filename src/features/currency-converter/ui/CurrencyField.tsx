@@ -1,7 +1,31 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { CURRENCY_FLAGS, CURRENCY_NAMES, type Currency } from "../lib/currencies";
 import { orderCurrencies } from "../lib/conversion";
 import styles from "./CurrencyField.module.css";
+
+const LISTBOX_WIDTH = 260;
+const LISTBOX_MAX_HEIGHT = 310;
+const VIEWPORT_MARGIN = 8;
+
+/**
+ * Where to draw the open list. It is positioned against the viewport, not the
+ * field, so the swipeable screen it sits in can't clip it; it opens upwards
+ * when there is more room above the field than below.
+ */
+function placeListbox(trigger: DOMRect): CSSProperties {
+  const below = window.innerHeight - trigger.bottom - VIEWPORT_MARGIN;
+  const above = trigger.top - VIEWPORT_MARGIN;
+  const opensUp = below < 200 && above > below;
+  const left = Math.max(VIEWPORT_MARGIN, trigger.right - LISTBOX_WIDTH);
+  return {
+    left,
+    width: Math.min(LISTBOX_WIDTH, window.innerWidth - left - VIEWPORT_MARGIN),
+    maxHeight: Math.min(LISTBOX_MAX_HEIGHT, opensUp ? above : below),
+    ...(opensUp
+      ? { bottom: window.innerHeight - trigger.top + 4 }
+      : { top: trigger.bottom + 4 }),
+  };
+}
 
 interface CurrencyFieldProps {
   id: string;
@@ -22,6 +46,7 @@ interface CurrencyFieldProps {
 export function CurrencyField({ id, label, value, recentCurrencies, onChange }: CurrencyFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [placement, setPlacement] = useState<CSSProperties>({});
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -44,8 +69,24 @@ export function CurrencyField({ id, label, value, recentCurrencies, onChange }: 
       }
     }
 
+    // The list is pinned to the viewport, so it would drift away from the
+    // field if the page scrolled or the screen was swiped; close it instead.
+    function handleScroll(event: Event) {
+      if (event.target !== listRef.current) setIsOpen(false);
+    }
+
+    function handleResize() {
+      setIsOpen(false);
+    }
+
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", handleResize);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -61,6 +102,8 @@ export function CurrencyField({ id, label, value, recentCurrencies, onChange }: 
   }, [activeIndex, isOpen, id]);
 
   function open() {
+    const trigger = buttonRef.current?.getBoundingClientRect();
+    if (trigger) setPlacement(placeListbox(trigger));
     setActiveIndex(orderedCurrencies.indexOf(value));
     setIsOpen(true);
   }
@@ -144,6 +187,7 @@ export function CurrencyField({ id, label, value, recentCurrencies, onChange }: 
           ref={listRef}
           id={listboxId}
           className={styles.listbox}
+          style={placement}
           role="listbox"
           tabIndex={-1}
           aria-label={label}

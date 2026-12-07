@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { formatAmount, groupDigits } from "../lib/format";
 import type { Currency } from "../lib/currencies";
+import { AmountInput } from "./AmountInput";
 import { CurrencyField } from "./CurrencyField";
 import styles from "./MoneyRow.module.css";
 
@@ -28,47 +27,20 @@ export function MoneyRow({
   onAmountChange,
   onCurrencyChange,
 }: MoneyRowProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const selectOnClick = useRef(false);
-  const [isFocused, setIsFocused] = useState(false);
-
-  const text = typed ?? (computed === null ? "" : formatAmount(computed));
-  // Grouping is dropped while editing so the caret doesn't jump around.
-  const value = isFocused ? text.replaceAll("\u00a0", "") : groupDigits(text);
-
-  // After render, because ungrouping the value on focus resets the selection.
-  useEffect(() => {
-    if (isFocused) inputRef.current?.select();
-  }, [isFocused]);
-
   return (
     <div className={styles.row}>
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
       <div className={styles.controls}>
-        <input
-          ref={inputRef}
+        <AmountInput
           id={id}
-          className={value.length > 9 ? `${styles.input} ${styles.long}` : styles.input}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="0"
-          value={value}
-          aria-invalid={errorId !== undefined}
-          aria-describedby={errorId}
-          onChange={(event) => onAmountChange(event.target.value)}
-          onMouseDown={() => {
-            selectOnClick.current = !isFocused;
-          }}
-          onClick={() => {
-            // The first click places a caret and loses the selection; restore it.
-            if (selectOnClick.current) inputRef.current?.select();
-            selectOnClick.current = false;
-          }}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          className={styles.input}
+          longClassName={styles.long}
+          typed={typed}
+          computed={computed}
+          errorId={errorId}
+          onChange={onAmountChange}
         />
         <CurrencyField
           id={`${id}-currency`}

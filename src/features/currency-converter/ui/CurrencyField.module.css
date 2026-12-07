@@ -39,12 +39,9 @@
 }
 
 .listbox {
-  position: absolute;
+  /* Coordinates are set inline when the list opens. */
+  position: fixed;
   z-index: 20;
-  top: calc(100% + 4px);
-  right: 0;
-  width: 260px;
-  max-height: 310px;
   overflow-y: auto;
   margin: 0;
   padding: 4px;

@@ -11,11 +11,11 @@ const ERROR_ID = "amount-error";
 export function ConverterCard() {
   const {
     amount,
-    side,
     from,
     to,
     recent,
-    computed,
+    typedSide,
+    valueIn,
     isInvalid,
     unitRate,
     updatedAt,
@@ -26,22 +26,33 @@ export function ConverterCard() {
     swap,
   } = useConversion();
 
+  const currencyOf = { from, to };
+
   function amountProps(row: Side) {
-    const isTyped = row === side;
+    const isTyped = row === typedSide;
     return {
       typed: isTyped ? amount : null,
-      computed,
+      computed: valueIn(currencyOf[row]),
       errorId: isTyped && isInvalid ? ERROR_ID : undefined,
       recentCurrencies: recent,
       onAmountChange: (value: string) => setAmount(value, row),
     };
   }
 
-  const [typedCurrency, computedCurrency] = side === "from" ? [from, to] : [to, from];
+  function spoken(row: Side) {
+    if (row === typedSide) return amount;
+    const value = valueIn(currencyOf[row]);
+    return value === null ? null : formatAmount(value);
+  }
+
+  const fromText = spoken("from");
+  const toText = spoken("to");
 
   return (
-    <main className={styles.card}>
-      <h1 className={styles.title}>Currency Converter</h1>
+    <section className={styles.card} aria-labelledby="converter-title">
+      <h1 id="converter-title" className={styles.title}>
+        Currency Converter
+      </h1>
 
       <MoneyRow
         id="from"
@@ -70,9 +81,8 @@ export function ConverterCard() {
       <StatusBar status={status} updatedAt={updatedAt} />
 
       <div className={styles.srOnly} aria-live="polite">
-        {computed !== null &&
-          `${amount} ${typedCurrency} = ${formatAmount(computed)} ${computedCurrency}`}
+        {fromText !== null && toText !== null && `${fromText} ${from} = ${toText} ${to}`}
       </div>
-    </main>
+    </section>
   );
 }

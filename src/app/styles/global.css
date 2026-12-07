@@ -45,13 +45,15 @@ body {
 }
 
 #root {
-  min-height: 100%;
+  /* The screens fill the viewport; the list scrolls inside its own card. */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 520px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
+  padding: max(16px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom));
 }
 
 button {
